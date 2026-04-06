@@ -1,0 +1,38 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Counter-Offer Shield & Retention Logic</h2>
+    <p>Analyze counter-offers vs. new opportunities for data-driven decisions.</p>
+    <input type="number" id="current-salary" placeholder="Current Salary" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="number" id="counter-offer" placeholder="Counter-Offer Amount" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="number" id="new-offer" placeholder="New Offer Amount" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="current-company" placeholder="Current Company" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="new-company" placeholder="New Company" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="analyzeOffer()" style="padding:15px; background:#9b59b6; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Analyze Counter-Offer</button>
+    <div id="analysis-output" style="margin-top:20px; white-space:pre-wrap; border:1px solid #ddd; padding:10px; border-radius:5px;"></div>
+    
+    <div style="margin-top:20px;">
+        <h3>Scenario Simulations</h3>
+        <button onclick="simulateScenario(10)" style="padding:10px; background:#3498db; color:white; border:none; border-radius:5px; margin-right:10px;">+10% Salary Increase</button>
+        <button onclick="simulateScenario(20)" style="padding:10px; background:#e67e22; color:white; border:none; border-radius:5px; margin-right:10px;">+20% Salary Increase</button>
+        <button onclick="simulateScenario(-5)" style="padding:10px; background:#e74c3c; color:white; border:none; border-radius:5px;">-5% Salary Decrease</button>
+    </div>
+</div>
+
+<script>
+async function analyzeOffer() {
+    const currentSalary = document.getElementById('current-salary').value;
+    const counterOffer = document.getElementById('counter-offer').value;
+    const newOffer = document.getElementById('new-offer').value;
+    const currentCompany = document.getElementById('current-company').value;
+    const newCompany = document.getElementById('new-company').value;
+    const response = await fetch('/api/counter-offer-analysis', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'currentSalary=' + currentSalary + '&counterOffer=' + counterOffer + '&newOffer=' + newOffer + '&currentCompany=' + encodeURIComponent(currentCompany) + '&newCompany=' + encodeURIComponent(newCompany) });
+    const analysis = await response.text();
+    document.getElementById('analysis-output').innerText = analysis;
+}
+
+async function simulateScenario(percent) {
+    const currentSalary = parseFloat(document.getElementById('current-salary').value);
+    const newSalary = currentSalary * (1 + percent / 100);
+    document.getElementById('counter-offer').value = newSalary;
+    analyzeOffer();
+}
+</script>

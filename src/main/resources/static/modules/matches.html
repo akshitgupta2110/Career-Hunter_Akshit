@@ -1,0 +1,85 @@
+<div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+    <h2 style="margin-top: 0; color: #2c3e50;">🌍 Global Job Hunting Engine</h2>
+    <p style="color: #7f8c8d; margin-bottom: 30px;">AI-powered job aggregator that searches the worldwide web for opportunities across all platforms. Your CV analyzes and we hunt everywhere!</p>
+    
+    <div style="display: flex; gap: 25px; margin-bottom: 30px;">
+        <div style="flex: 1; border: 2px dashed #3498db; padding: 30px; text-align: center; border-radius: 12px; background: #f0f8ff;">
+            <h4 style="margin: 0; color: #2980b9;">1. CV Vault</h4>
+            <input type="file" id="cv-upload" accept=".pdf,.doc,.docx,.doc,.png,.jpg,.jpeg" multiple style="margin-top: 15px; width: 100%;" />
+            <p style="margin-top: 10px; font-size: 11px; color: #7f8c8d;">Multi-select your industry-specific resumes</p>
+        </div>
+
+        <div style="flex: 1; border: 1px solid #e0e0e0; padding: 30px; border-radius: 12px; background: #fafafa;">
+            <h4 style="margin: 0; color: #2c3e50;">2. LinkedIn & Location</h4>
+            <input type="text" id="linkedin-url" placeholder="Paste Profile URL (Optional)..." 
+                   style="width: 100%; padding: 12px; margin-top: 15px; border-radius: 8px; border: 1px solid #ddd;">
+            <input type="text" id="location-input" placeholder="Force Location (Optional, e.g. India, UAE, US)" 
+                   style="width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #ddd;">
+            <p style="margin-top: 10px; font-size: 11px; color: #7f8c8d;">Explicit location lets you override auto-detected country context for faster matching.</p>
+        </div>
+    </div>
+    
+    <button onclick="analyzeCV()" style="width: 100%; padding: 20px; background: #1a252f; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">
+        🚀 Launch Global Job Search (Search All Platforms)
+    </button>
+
+    <div id="progress-container" style="margin-top: 25px; display: none;">
+        <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: #3498db;" id="progress-text">Initializing...</div>
+        <div style="width: 100%; background: #e0e0e0; border-radius: 10px; height: 20px;">
+            <div id="progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3498db, #2ecc71); border-radius: 10px; transition: width 0.5s;"></div>
+        </div>
+        <div id="source-indicator" style="margin-top: 10px; text-align: center; font-size: 12px; color: #666; font-style: italic;"></div>
+    </div>
+
+    <div id="status-text" style="margin-top: 25px; font-weight: bold; color: #f39c12; text-align: center; display: none; padding: 15px; background: #fdf2e9; border-radius: 8px;"></div>
+    <div id="job-results" style="margin-top: 40px;"></div>
+</div>
+
+<script>
+// Load existing jobs when module loads
+async function loadSavedJobs() {
+    try {
+        const response = await fetch('/api/jobs');
+        if (!response.ok) return;
+        
+        const jobs = await response.json();
+        const jobResults = document.getElementById('job-results');
+        
+        if (!jobResults) return;
+        
+        if (jobs && jobs.length > 0) {
+            jobResults.innerHTML = '';
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin: 0; color: #0f172a;">${job.title || 'Job Title'}</h3>
+                        <span class="status-badge">${job.matchScore || 'N/A'}</span>
+                    </div>
+                    <p style="margin: 0 0 15px 0; color: #64748b; font-weight: 600;">${job.company || 'Company'} | <span style="color: #999; font-size: 12px;">📍 ${job.source || 'Source'}</span></p>
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 6px; font-size: 14px; color: #334155; white-space: pre-wrap; border: 1px solid #e2e8f0; max-height: 300px; overflow-y: auto;">${job.description || 'No description'}</div>
+                    <button onclick="window.open('${job.applyUrl || '#'}', '_blank')" style="margin-top: 15px; background: #10b981; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">APPLY DIRECTLY</button>
+                `;
+                jobResults.appendChild(jobCard);
+            });
+            
+            // Show a summary
+            const summary = document.createElement('div');
+            summary.style.cssText = 'margin-top: 20px; padding: 15px; background: #e8f5e9; border-radius: 6px; color: #2e7d32; text-align: center;';
+            summary.innerHTML = `<strong>✓ ${jobs.length} saved job(s) found</strong><br><small>Click "Launch Global Job Search" to find more opportunities from all platforms worldwide</small>`;
+            jobResults.appendChild(summary);
+        } else {
+            const jobResults = document.getElementById('job-results');
+            if (jobResults) {
+                jobResults.innerHTML = '<p style="text-align: center; color: #64748b;">No jobs found yet. Upload your CV and launch a search to discover global opportunities across all platforms!</p>';
+            }
+        }
+    } catch (e) {
+        console.error("Error loading saved jobs:", e);
+    }
+}
+
+// Load saved jobs when module loads
+loadSavedJobs();
+</script>

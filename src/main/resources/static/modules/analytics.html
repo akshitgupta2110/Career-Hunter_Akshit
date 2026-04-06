@@ -1,0 +1,27 @@
+<div style="background: white; padding: 40px; border-radius: 12px;">
+    <h2>Market Intelligence Dashboard</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 25px;">
+        <div style="padding:20px; background:#ebf5fb; border-radius:10px; border-bottom:4px solid #3498db;">
+            <small style="color:#7f8c8d; text-transform:uppercase;">Demand Score</small>
+            <h2 style="margin:5px 0;" id="demand-score">94 / 100</h2>
+        </div>
+        <div style="padding:20px; background:#e8f8f5; border-radius:10px; border-bottom:4px solid #2ecc71;">
+            <small style="color:#7f8c8d; text-transform:uppercase;">Global Reach</small>
+            <h2 style="margin:5px 0;" id="global-reach">Worldwide</h2>
+        </div>
+        <div style="padding:20px; background:#fdf2e9; border-radius:10px; border-bottom:4px solid #e67e22;">
+            <small style="color:#7f8c8d; text-transform:uppercase;">Avg. Salary</small>
+            <h2 style="margin:5px 0;" id="avg-salary">$115k USD</h2>
+        </div>
+    </div>
+    <button onclick="updateAnalytics()" style="margin-top:20px; padding:10px 20px; background:#3498db; color:white; border:none; border-radius:5px;">Refresh Analytics</button>
+</div>
+
+<script>
+async function updateAnalytics() {
+    // Fetch analytics data from backend (placeholder)
+    document.getElementById('demand-score').innerText = '96 / 100';
+    document.getElementById('global-reach').innerText = '85 Countries';
+    document.getElementById('avg-salary').innerText = '$125k USD';
+}
+</script>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OMNI System Diagnostic</title>
+    <style>
+        body { font-family: monospace; background: #f0f0f0; padding: 20px; }
+        .test-section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        .info { color: blue; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #e0e0e0; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>OMNI-ULTIMATE SOVEREIGN v30.0 Diagnostic</h1>
+    
+    <div class="test-section">
+        <h2>1. Server Connectivity Test</h2>
+        <button onclick="testServerConnection()">Test Connection</button>
+        <div id="server-test"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Module Loading Test</h2>
+        <button onclick="testModuleLoading()">Test Modules</button>
+        <div id="module-test"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Sidebar Interaction Test</h2>
+        <button onclick="testSidebarInteraction()">Test Sidebar</button>
+        <div id="sidebar-test"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. JavaScript Console</h2>
+        <button onclick="clearConsole()">Clear Console</button>
+        <button onclick="showConsole()">Show Console Output</button>
+        <pre id="console-output"></pre>
+    </div>
+
+    <script>
+        const logs = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            logs.push(logEntry);
+            console.log(logEntry);
+        }
+        
+        function clearConsole() {
+            logs.length = 0;
+            document.getElementById('console-output').textContent = '';
+            log('Console cleared');
+        }
+        
+        function showConsole() {
+            document.getElementById('console-output').textContent = logs.join('\n');
+        }
+        
+        async function testServerConnection() {
+            log('Testing server connection...');
+            const resultDiv = document.getElementById('server-test');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('/api/jobs');
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<p class="pass">✓ Server is responding</p><p>Jobs endpoint returned: ${data.length} jobs</p>`;
+                    log('Server connection OK', 'success');
+                } else {
+                    resultDiv.innerHTML = `<p class="fail">✗ Server error: ${response.status}</p>`;
+                    log(`Server error: ${response.status}`, 'error');
+                }
+            } catch (e) {
+                resultDiv.innerHTML = `<p class="fail">✗ Connection failed: ${e.message}</p>`;
+                log(`Connection failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function testModuleLoading() {
+            log('Testing module loading...');
+            const resultDiv = document.getElementById('module-test');
+            const modules = ['matches', 'pipeline', 'neural-hub', 'help'];
+            let results = '<table border="1" style="border-collapse:collapse;"><tr><th>Module</th><th>Status</th><th>Size</th></tr>';
+            
+            for (const mod of modules) {
+                try {
+                    const response = await fetch(`/modules/${mod}.html`);
+                    if (response.ok) {
+                        const html = await response.text();
+                        results += `<tr><td>${mod}</td><td class="pass">✓</td><td>${html.length} bytes</td></tr>`;
+                        log(`Module ${mod} loaded: ${html.length} bytes`, 'success');
+                    } else {
+                        results += `<tr><td>${mod}</td><td class="fail">✗ (${response.status})</td><td>-</td></tr>`;
+                        log(`Module ${mod} failed: ${response.status}`, 'error');
+                    }
+                } catch (e) {
+                    results += `<tr><td>${mod}</td><td class="fail">✗ Error</td><td>-</td></tr>`;
+                    log(`Module ${mod} error: ${e.message}`, 'error');
+                }
+            }
+            results += '</table>';
+            resultDiv.innerHTML = results;
+        }
+        
+        function testSidebarInteraction() {
+            log('Testing sidebar interaction...');
+            const resultDiv = document.getElementById('sidebar-test');
+            let results = '<div>';
+            
+            // Check if we can access the main page's functions
+            results += '<p>Testing sidebar button detection...</p>';
+            results += '<button onclick="testLoadModuleFunction()">Test loadModule Function</button>';
+            
+            // Create a mini test of the loadModule function
+            results += `<p id="module-test-result"></p>`;
+            
+            resultDiv.innerHTML = results;
+            log('Sidebar test initialized', 'info');
+        }
+        
+        window.addEventListener('load', function() {
+            log('Page loaded - Diagnostic ready', 'success');
+        });
+        
+        function testLoadModuleFunction() {
+            log('Testing loadModule function call...');
+            
+            // Test by attempting to fetch a module like the sidebar would
+            const testModuleName = 'matches';
+            fetch(`/modules/${testModuleName}.html`)
+                .then(r => r.text())
+                .then(html => {
+                    document.getElementById('module-test-result').innerHTML = 
+                        `<p class="pass">✓ loadModule would work for '${testModuleName}'</p>
+                         <p>Content size: ${html.length} bytes</p>`;
+                    log(`loadModule test passed for ${testModuleName}`, 'success');
+                })
+                .catch(e => {
+                    document.getElementById('module-test-result').innerHTML = 
+                        `<p class="fail">✗ loadModule would fail: ${e.message}</p>`;
+                    log(`loadModule test failed: ${e.message}`, 'error');
+                });
+        }
+    </script>
+</body>
+</html>

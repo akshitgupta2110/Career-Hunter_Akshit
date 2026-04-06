@@ -1,0 +1,27 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Recruiter CRM</h2>
+    <p>Manage relationships with recruiters from Korn Ferry, Antal, etc.</p>
+    <div id="recruiters-list"></div>
+    <button onclick="loadRecruiters()" style="margin-top:10px; padding:10px; background:#3498db; color:white; border:none; border-radius:5px;">Load Recruiters</button>
+    <hr>
+    <input type="text" id="rec-name" placeholder="Name" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="rec-company" placeholder="Company" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="email" id="rec-email" placeholder="Email" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="addRecruiter()" style="padding:15px; background:#2ecc71; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Add Recruiter</button>
+</div>
+
+<script>
+async function loadRecruiters() {
+    const recs = await fetch('/api/recruiters').then(r => r.json());
+    const list = document.getElementById('recruiters-list');
+    list.innerHTML = recs.map(rec => `<div style="border:1px solid #ddd; padding:10px; margin-bottom:5px; border-radius:5px;">${rec.name} at ${rec.company} - ${rec.email}</div>`).join('');
+}
+
+async function addRecruiter() {
+    const name = document.getElementById('rec-name').value;
+    const company = document.getElementById('rec-company').value;
+    const email = document.getElementById('rec-email').value;
+    await fetch('/api/recruiters', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, company, email}) });
+    loadRecruiters();
+}
+</script>

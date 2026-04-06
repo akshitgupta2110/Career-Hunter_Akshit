@@ -1,0 +1,41 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Resume Builder AI</h2>
+    <p>Input your experience and the target job; the AI will generate an ATS-optimized resume for you.</p>
+    <input type="text" id="job-title" placeholder="Target Job Title" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="generateCV()" style="padding:15px; background:#3498db; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Generate Optimized Resume</button>
+    
+    <div id="preview-section" style="margin-top:20px; display:none;">
+        <h3>Preview & Edit</h3>
+        <textarea id="cv-edit" style="width:100%; height:300px; border:1px solid #ddd; border-radius:5px; padding:10px; font-family:monospace;"></textarea>
+        <div style="margin-top:10px;">
+            <button onclick="saveCV()" style="padding:10px; background:#27ae60; color:white; border:none; border-radius:5px; margin-right:10px;">Save & Finalize</button>
+            <button onclick="regenerateCV()" style="padding:10px; background:#e74c3c; color:white; border:none; border-radius:5px;">Regenerate</button>
+        </div>
+    </div>
+    
+    <div id="cv-output" style="margin-top:20px; white-space:pre-wrap; border:1px solid #ddd; padding:10px; border-radius:5px;"></div>
+</div>
+
+<script>
+async function generateCV() {
+    const jobTitle = document.getElementById('job-title').value;
+    if (!jobTitle) return alert("Enter a job title.");
+    const response = await fetch('/api/generate-cv', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'jobTitle=' + encodeURIComponent(jobTitle) });
+    const cv = await response.text();
+    document.getElementById('cv-edit').value = cv;
+    document.getElementById('preview-section').style.display = 'block';
+    document.getElementById('cv-output').innerText = '';
+}
+
+function saveCV() {
+    const editedCV = document.getElementById('cv-edit').value;
+    document.getElementById('cv-output').innerText = editedCV;
+    document.getElementById('preview-section').style.display = 'none';
+    alert("Resume saved!");
+}
+
+function regenerateCV() {
+    document.getElementById('preview-section').style.display = 'none';
+    generateCV();
+}
+</script>

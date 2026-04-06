@@ -1,0 +1,22 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>AI Salary Negotiator</h2>
+    <p>Upload a job offer or description to see the global market rate and get a negotiation script.</p>
+    <input type="number" id="salary" placeholder="Enter Salary" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <select id="country" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+        <option value="US">US</option>
+        <option value="UAE">UAE</option>
+        <option value="UK">UK</option>
+    </select>
+    <button onclick="calcTax()" style="margin-top:10px; padding:12px 25px; background:#2c3e50; color:white; border:none; border-radius:6px; cursor:pointer;">Calculate Take-Home</button>
+    <div id="tax-result" style="margin-top:20px; font-weight:bold;"></div>
+</div>
+
+<script>
+async function calcTax() {
+    const salary = document.getElementById('salary').value;
+    const country = document.getElementById('country').value;
+    const response = await fetch('/api/tax-calc', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'salary=' + salary + '&country=' + country });
+    const result = await response.text();
+    document.getElementById('tax-result').innerText = result;
+}
+</script>

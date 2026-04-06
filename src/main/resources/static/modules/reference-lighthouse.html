@@ -1,0 +1,29 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Reference Lighthouse</h2>
+    <p>Manage references and generate briefing documents for referees.</p>
+    <div id="references-list"></div>
+    <button onclick="loadReferences()" style="margin-top:10px; padding:10px; background:#3498db; color:white; border:none; border-radius:5px;">Load References</button>
+    <hr>
+    <input type="number" id="ref-id" placeholder="Reference ID" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="job-title" placeholder="Job Title" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="company" placeholder="Company" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="generateBriefing()" style="padding:15px; background:#2ecc71; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Generate Briefing Document</button>
+    <div id="briefing-output" style="margin-top:20px; white-space:pre-wrap; border:1px solid #ddd; padding:10px; border-radius:5px;"></div>
+</div>
+
+<script>
+async function loadReferences() {
+    const refs = await fetch('/api/references').then(r => r.json());
+    const list = document.getElementById('references-list');
+    list.innerHTML = refs.map(ref => `<div style="border:1px solid #ddd; padding:10px; margin-bottom:5px; border-radius:5px;">${ref.name} (${ref.relationship}) - ID: ${ref.id}</div>`).join('');
+}
+
+async function generateBriefing() {
+    const refId = document.getElementById('ref-id').value;
+    const jobTitle = document.getElementById('job-title').value;
+    const company = document.getElementById('company').value;
+    const response = await fetch('/api/reference-briefing', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'referenceId=' + refId + '&jobTitle=' + encodeURIComponent(jobTitle) + '&company=' + encodeURIComponent(company) });
+    const briefing = await response.text();
+    document.getElementById('briefing-output').innerText = briefing;
+}
+</script>

@@ -1,0 +1,79 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Neural Hub - AI & Tool Integrations</h2>
+    <p>Connect to multiple AIs and job platforms for maximum enrichment and results.</p>
+
+    <h3>API Key Management</h3>
+    <p>Enter your API keys to enable direct AI queries (keys are stored securely).</p>
+    <div style="margin-bottom: 20px;">
+        <input type="password" id="gemini-key" placeholder="Gemini API Key" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+        <input type="password" id="perplexity-key" placeholder="Perplexity API Key" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+        <input type="password" id="claude-key" placeholder="Claude API Key" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+        <input type="password" id="chatgpt-key" placeholder="ChatGPT API Key" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+        <button onclick="saveKeys()" style="padding:10px; background:#27ae60; color:white; border:none; border-radius:5px; width:100%; cursor:pointer;">Save API Keys</button>
+    </div>
+
+    <h3>AI Integrations</h3>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px;">
+        <button onclick="openAI('https://www.perplexity.ai/')" style="padding:15px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer;">Perplexity AI</button>
+        <button onclick="openAI('https://claude.ai/')" style="padding:15px; background:#e67e22; color:white; border:none; border-radius:8px; cursor:pointer;">Claude AI</button>
+        <button onclick="openAI('https://chat.openai.com/')" style="padding:15px; background:#10b981; color:white; border:none; border-radius:8px; cursor:pointer;">ChatGPT</button>
+        <button onclick="openAI('https://gemini.google.com/')" style="padding:15px; background:#f39c12; color:white; border:none; border-radius:8px; cursor:pointer;">Gemini</button>
+    </div>
+
+    <h3>Job Platform Direct Links</h3>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <button onclick="openJobSite('https://www.linkedin.com/jobs/')" style="padding:10px; background:#0077b5; color:white; border:none; border-radius:5px; cursor:pointer;">LinkedIn Jobs</button>
+        <button onclick="openJobSite('https://www.indeed.com/')" style="padding:10px; background:#2557a7; color:white; border:none; border-radius:5px; cursor:pointer;">Indeed</button>
+        <button onclick="openJobSite('https://www.naukri.com/')" style="padding:10px; background:#f05537; color:white; border:none; border-radius:5px; cursor:pointer;">Naukri</button>
+        <button onclick="openJobSite('https://www.glassdoor.com/')" style="padding:10px; background:#0caa41; color:white; border:none; border-radius:5px; cursor:pointer;">Glassdoor</button>
+        <button onclick="openJobSite('https://www.monster.com/')" style="padding:10px; background:#6e46a9; color:white; border:none; border-radius:5px; cursor:pointer;">Monster</button>
+        <button onclick="openJobSite('https://www.iimjobs.com/')" style="padding:10px; background:#d32f2f; color:white; border:none; border-radius:5px; cursor:pointer;">IIM Jobs</button>
+        <button onclick="openJobSite('https://www.timesjobs.com/')" style="padding:10px; background:#1976d2; color:white; border:none; border-radius:5px; cursor:pointer;">TimesJobs</button>
+        <button onclick="openJobSite('https://www.shine.com/')" style="padding:10px; background:#ff9800; color:white; border:none; border-radius:5px; cursor:pointer;">Shine</button>
+        <button onclick="openJobSite('https://www.foundit.in/')" style="padding:10px; background:#4caf50; color:white; border:none; border-radius:5px; cursor:pointer;">Foundit</button>
+    </div>
+</div>
+
+<script>
+async function loadKeys() {
+    const response = await fetch('/api/preferences');
+    if (response.ok) {
+        const prefs = await response.json();
+        document.getElementById('gemini-key').value = prefs.geminiApiKey || '';
+        document.getElementById('perplexity-key').value = prefs.perplextiyApiKey || '';
+        document.getElementById('claude-key').value = prefs.claudeApiKey || '';
+        document.getElementById('chatgpt-key').value = prefs.chatgptApiKey || '';
+    }
+}
+
+async function saveKeys() {
+    const prefs = {
+        geminiApiKey: document.getElementById('gemini-key').value,
+        perplextiyApiKey: document.getElementById('perplexity-key').value,
+        claudeApiKey: document.getElementById('claude-key').value,
+        chatgptApiKey: document.getElementById('chatgpt-key').value
+    };
+    const response = await fetch('/api/preferences', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(prefs)
+    });
+    if (response.ok) {
+        alert('API Keys saved successfully!');
+        loadKeys(); // Reload to confirm
+    } else {
+        alert('Error saving keys.');
+    }
+}
+
+function openAI(url) {
+    window.open(url, '_blank');
+}
+
+function openJobSite(url) {
+    window.open(url, '_blank');
+}
+
+// Load keys on page load
+window.onload = loadKeys;
+</script>

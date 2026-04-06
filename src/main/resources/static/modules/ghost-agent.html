@@ -1,0 +1,19 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Ghost Agent Settings</h2>
+    <p>Configure autonomous job application settings.</p>
+    <label><input type="checkbox" id="auto-apply-enabled"> Enable Auto-Apply for >95% matches</label><br><br>
+    <label>Review Queue Size: <input type="number" id="queue-size" value="10" min="1" max="50"></label><br><br>
+    <button onclick="saveSettings()" style="padding:15px; background:#9b59b6; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Save Settings</button>
+    <div id="settings-status" style="margin-top:20px;"></div>
+</div>
+
+<script>
+function saveSettings() {
+    const enabled = document.getElementById('auto-apply-enabled').checked;
+    const size = document.getElementById('queue-size').value;
+    // Save to localStorage or send to backend
+    localStorage.setItem('autoApplyEnabled', enabled);
+    localStorage.setItem('queueSize', size);
+    document.getElementById('settings-status').innerText = 'Settings saved!';
+}
+</script>

@@ -1,0 +1,14 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Strategic Timing (Astro-Sync) Engine</h2>
+    <p>Sync your job search with high-energy/luck windows based on astrology and numerology.</p>
+    <button onclick="getTiming()" style="padding:15px; background:#3498db; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Check Current Timing Window</button>
+    <div id="timing-result" style="margin-top:20px; font-weight:bold;"></div>
+</div>
+
+<script>
+async function getTiming() {
+    const response = await fetch('/api/strategic-timing');
+    const result = await response.text();
+    document.getElementById('timing-result').innerText = result;
+}
+</script>

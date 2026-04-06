@@ -1,0 +1,18 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>90-Day Ascendancy Planner</h2>
+    <p>Generate a success strategy for your first 90 days in a new role.</p>
+    <input type="text" id="job-title" placeholder="Job Title" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <input type="text" id="company" placeholder="Company" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="generatePlan()" style="padding:15px; background:#e67e22; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Generate 90-Day Plan</button>
+    <div id="plan-output" style="margin-top:20px; white-space:pre-wrap; border:1px solid #ddd; padding:10px; border-radius:5px;"></div>
+</div>
+
+<script>
+async function generatePlan() {
+    const jobTitle = document.getElementById('job-title').value;
+    const company = document.getElementById('company').value;
+    const response = await fetch('/api/90-day-plan', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'jobTitle=' + encodeURIComponent(jobTitle) + '&company=' + encodeURIComponent(company) });
+    const plan = await response.text();
+    document.getElementById('plan-output').innerText = plan;
+}
+</script>

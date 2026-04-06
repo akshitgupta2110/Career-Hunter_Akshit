@@ -1,0 +1,16 @@
+<div style="background: white; padding: 30px; border-radius: 10px;">
+    <h2>Voice AI Interviewer</h2>
+    <p>Practice with AI-powered mock interviews. Record your responses for analysis.</p>
+    <input type="text" id="question" placeholder="Enter interview question" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px;">
+    <button onclick="startInterview()" style="padding:15px; background:#e74c3c; color:white; border:none; border-radius:8px; width:100%; font-weight:bold; cursor:pointer;">Start Mock Interview</button>
+    <div id="response" style="margin-top:20px; white-space:pre-wrap; border:1px solid #ddd; padding:10px; border-radius:5px;"></div>
+</div>
+
+<script>
+async function startInterview() {
+    const question = document.getElementById('question').value;
+    const response = await fetch('/api/mock-interview', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'question=' + encodeURIComponent(question) });
+    const result = await response.text();
+    document.getElementById('response').innerText = result;
+}
+</script>
